@@ -222,3 +222,18 @@ func TestHandleAddService_DuplicateName(t *testing.T) {
 		t.Fatalf("expected 409, got %d", rec.Code)
 	}
 }
+
+// ── DELETE /api/services/{id} ─────────────────────────────────────────────
+// Only the refusal is exercised: a successful delete saves to the real
+// services.json, which a test must not touch.
+
+func TestHandleDeleteService_NotFound(t *testing.T) {
+	a := newTestApp()
+	mux := http.NewServeMux()
+	mux.HandleFunc("DELETE /api/services/{id}", a.handleDeleteService)
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodDelete, "/api/services/nope", nil))
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("expected 404, got %d", rec.Code)
+	}
+}

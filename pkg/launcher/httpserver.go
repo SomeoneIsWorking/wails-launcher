@@ -33,6 +33,7 @@ func (a *App) startHTTPServer(ctx context.Context) {
 	mux.HandleFunc("POST /api/services/{id}/stop", a.handleStopService)
 	mux.HandleFunc("POST /api/services/{id}/restart", a.handleRestartService)
 	mux.HandleFunc("POST /api/services", a.handleAddService)
+	mux.HandleFunc("DELETE /api/services/{id}", a.handleDeleteService)
 	mux.HandleFunc("GET /api/groups", a.handleListGroups)
 	mux.HandleFunc("PATCH /api/groups/{name}/env", a.handlePatchGroupEnv)
 
@@ -141,6 +142,16 @@ func (a *App) handleStopService(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]string{"status": "stopped"})
+}
+
+// DELETE /api/services/{id}
+// Stops the service and takes it out of its group. The project on disk stays.
+func (a *App) handleDeleteService(w http.ResponseWriter, r *http.Request) {
+	if err := a.DeleteService(r.PathValue("id")); err != nil {
+		writeError(w, http.StatusNotFound, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"status": "deleted"})
 }
 
 // POST /api/services/{id}/restart[?no-build=true]
